@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}{% if job_id %}Edit Job{% else %}New Job{% endif %} — Worklify Admin{% endblock %}
+
+{% block content %}
+<section class="admin-form-page">
+  <div class="container-sm">
+    <a href="{{ url_for('admin_dashboard') }}" style="display:inline-flex; align-items:center; gap:6px; color:var(--text-secondary); font-size:.9rem; font-weight:500; margin-bottom:28px; transition:color var(--transition);"
+       onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-secondary)'">
+      ← Back to dashboard
+    </a>
+
+    <div class="admin-form-card">
+      <h1 id="page-title-text" style="font-size:1.7rem; font-weight:800; margin-bottom:6px;">
+        Loading...
+      </h1>
+      <p id="page-desc-text" style="color:var(--text-secondary); font-size:.9rem; margin-bottom:36px;">
+        Please wait while we load the form...
+      </p>
+
+      <form id="jobForm">
+        <div class="form-group">
+          <label class="form-label" for="title">Job Title <span style="color:var(--danger);">*</span></label>
+          <input id="title" class="form-control" type="text"
+                 placeholder="e.g. Senior Software Engineer" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="description">Job Description <span style="color:var(--danger);">*</span></label>
+          <textarea id="description" class="form-control" rows="8"
+                    placeholder="Describe the role, responsibilities, and requirements..."
+                    required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="salary">Annual Salary (USD) <span style="color:var(--danger);">*</span></label>
+          <div style="position:relative;">
+            <span style="position:absolute; left:14px; top:50%; transform:translateY(-50%); font-weight:700; color:var(--success);">$</span>
+            <input id="salary" class="form-control" type="number" step="1000" min="0"
+                   placeholder="95000"
+                   style="padding-left:30px;"
+                   required />
+          </div>
+          <p style="font-size:.8rem; color:var(--text-muted); margin-top:6px;">Enter the amount in USD (e.g. 95000 for $95,000/year)</p>
+        </div>
+
+        <div style="display:flex; gap:16px; margin-top:8px; flex-wrap:wrap;">
+          <button id="submit-btn" type="submit" class="btn btn-primary btn-lg">
+            Save
+          </button>
+          <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline btn-lg">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    const token = authGet('token');
+    const role = authGet('role');
+    
+    if (!token || role !== 'admin') {
+        window.location.href = "{{ url_for('dashboard') }}";
+        return;
+    }
+    
+    // Pass Jinja variable to JS safely
+    const params = new URLSearchParams(window.location.search);
+    const jobId = params.get('id');
+    
+    if (jobId !== null) {
+        document.getElementById('page-title-text').textContent = '✏️ Edit Job';
+        document.getElementById('page-desc-text').textContent = 'Update the details of the remote job.';
+        document.getElementById('submit-btn').textContent = '💾 Save Changes';
+        
+        try {
+            const res = await fetch(`${API_URL}/jobs/${jobId}`);
+            if (res.ok) {
+                const job = await res.json();
+                document.getElementById('title').value = job.title;
+                document.getElementById('description').value = job.description;
+                document.getElementById('salary').value = job.salary.replace(/[$,]/g, '');
+            }
+        } catch(e) {}
+    } else {
+        document.getElementById('page-title-text').textContent = '➕ Create New Job';
+        document.getElementById('page-desc-text').textContent = 'Add a new remote job listing to Worklify.';
+        document.getElementById('submit-btn').textContent = '🚀 Create Job';
+    }
+
+    document.getElementById('jobForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('submit-btn');
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+        
+        const title = document.getElementById('title').value;
+        const description = document.getElementById('description').value;
+        const salary = document.getElementById('salary').value;
+        
+        const method = jobId !== null ? 'PUT' : 'POST';
+        const url = jobId !== null ? `${API_URL}/jobs/${jobId}` : `${API_URL}/jobs`;
+        
+        try {
+            const res = await fetch(url, {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({title, description, salary})
+            });
+            const data = await res.json();
+            
+            if (res.ok) {
+                sessionStorage.setItem('flashMessage', `Job ${jobId ? 'updated' : 'created'} successfully!`);
+                sessionStorage.setItem('flashCategory', 'success');
+                window.location.href = "{{ url_for('admin_dashboard') }}";
+            } else {
+                showFlash(data.message || 'Error saving job', 'error');
+                btn.disabled = false;
+                btn.textContent = jobId ? '💾 Save Changes' : '🚀 Create Job';
+            }
+        } catch (err) {
+            showFlash('Network error. Is the API running?', 'error');
+            btn.disabled = false;
+            btn.textContent = jobId ? '💾 Save Changes' : '🚀 Create Job';
+        }
+    });
+});
+</script>
+{% endblock %}

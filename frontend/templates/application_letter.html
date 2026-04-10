@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Application Letter — Worklify{% endblock %}
+
+{% block content %}
+<div class="auth-page" style="padding: 60px 20px;">
+  <div class="auth-card glass-card" style="max-width: 600px; width: 100%;">
+    <div class="auth-logo">
+      <div class="auth-logo-text">⚡ Worklify</div>
+    </div>
+    <h1 class="auth-title">Offer Acceptance Letter</h1>
+    <p class="auth-subtitle">Congratulations on your job offer! Please submit your formal acceptance letter to proceed with onboarding.</p>
+
+    <!-- Step 1: Form -->
+    <form id="appLetterForm">
+      <div class="form-group">
+        <label class="form-label" for="name">Full Name</label>
+        <input id="name" class="form-control" type="text" name="name"
+               placeholder="John Doe" required />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input id="email" class="form-control" type="email" name="email"
+               placeholder="you@example.com" required />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="job_title">Target Job Title</label>
+        <input id="job_title" class="form-control" type="text" name="job_title"
+               placeholder="e.g. Senior Remote Developer" required />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="letter">Application / Acceptance Letter</label>
+        <textarea id="letter" class="form-control" name="letter" rows="8"
+                  placeholder="I am writing to formally accept the offer for..." required style="resize: vertical;"></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:10px;">
+        Submit Application Letter →
+      </button>
+    </form>
+
+    <!-- Step 2: Success state (hidden until submitted) -->
+    <div id="successState" style="display:none;text-align:center;padding:20px 0;">
+      <div style="font-size:56px;margin-bottom:20px;">✅</div>
+      <h2 style="font-size:1.4rem;font-weight:700;color:var(--text-primary);margin-bottom:12px;">
+        Letter Submitted Successfully!
+      </h2>
+      <p style="color:var(--text-muted);font-size:1rem;line-height:1.6;margin-bottom:30px;">
+        Your application letter has been received. Our onboarding team will review it shortly. Please contact the administrator on WhatsApp to complete your registration process.
+      </p>
+      
+      <a href="https://wa.me/14782338453" target="_blank" rel="noopener" class="btn" style="display:inline-flex;justify-content:center;align-items:center;gap:8px;background:#25D366;color:white;font-weight:700;padding:14px 32px;border-radius:12px;text-decoration:none;box-shadow:0 10px 20px -5px rgba(37, 211, 102, 0.4);">
+        <i data-lucide="message-circle" width="20" height="20"></i> Message Admin on WhatsApp
+      </a>
+      
+      <div style="margin-top: 30px;">
+        <a href="{{ url_for('dashboard') }}" style="color:var(--accent-purple);text-decoration:none;font-size:0.9rem;">
+          ← Return to Dashboard
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // Pre-fill user data if available
+  const token = authGet('token');
+  if (!token) {
+    window.location.href = "{{ url_for('login') }}";
+    return;
+  }
+  
+  const userData = JSON.parse(authGet('user') || '{}');
+  if (userData.name) document.getElementById('name').value = userData.name;
+  if (userData.email) document.getElementById('email').value = userData.email;
+
+  // Form submission
+  document.getElementById('appLetterForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const job_title = document.getElementById('job_title').value.trim();
+    const letter = document.getElementById('letter').value.trim();
+    const btn = e.target.querySelector('button[type="submit"]');
+
+    btn.disabled = true;
+    btn.textContent = 'Submitting…';
+
+    try {
+      const res = await fetch(`${API_URL}/jobs/application-letter`, {
+        method:  'POST',
+        headers: { 
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ name, email, job_title, letter })
+      });
+      
+      const data = await res.json();
+      
+      if (res.ok) {
+        document.getElementById('appLetterForm').style.display   = 'none';
+        document.getElementById('successState').style.display = 'block';
+        lucide.createIcons();
+      } else {
+        showFlash(data.message || 'Submission failed.', 'error');
+        btn.disabled = false;
+        btn.textContent = 'Submit Application Letter →';
+      }
+    } catch (_) {
+      showFlash('Network error. Is the API running?', 'error');
+      btn.disabled = false;
+      btn.textContent = 'Submit Application Letter →';
+    }
+  });
+});
+</script>
+{% endblock %}

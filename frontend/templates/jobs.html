@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Remote Jobs — Worklify{% endblock %}
+{% block meta_desc %}Browse all available remote jobs on Worklify. All positions pay in USD. Apply today and start your remote career.{% endblock %}
+
+{% block content %}
+
+<div class="page-hero">
+  <div class="container">
+    <h1 class="page-hero-title">💼 Remote Job Listings</h1>
+    <p class="page-hero-subtitle">All positions are 100% remote · Salaries paid in USD · Apply in seconds</p>
+  </div>
+</div>
+
+<section class="jobs-page">
+  <div class="container">
+    <div id="jobs-container">
+      <div class="loading-state" style="text-align:center; padding: 48px;">
+        <i data-lucide="loader-2" class="spin" width="32" height="32" color="var(--primary)"></i>
+        <p style="margin-top:16px;">Loading remote jobs...</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Contact CTA -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-content">
+      <h2 class="cta-title">Don't see the right fit?</h2>
+      <p class="cta-subtitle">Reach out directly — we source new positions every week tailored to your skills.</p>
+      <div class="cta-actions">
+        <a href="https://wa.me/14782338453" target="_blank" rel="noopener" class="btn btn-accent btn-lg">💬 WhatsApp Us</a>
+        <a href="mailto:worklifyremotejobs@gmail.com" class="btn btn-outline-white btn-lg">✉️ Send an Email</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+@keyframes spin { 100% { transform: rotate(360deg); } }
+.spin { animation: spin 1s linear infinite; }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const container = document.getElementById('jobs-container');
+  try {
+    const res = await fetch(`${API_URL}/jobs`);
+    const jobs = await res.json();
+    
+    if (res.ok && jobs.length > 0) {
+      container.innerHTML = `<div class="jobs-grid">` + jobs.map(job => `
+          <div class="job-card">
+            <div class="job-card-header">
+              <h2 class="job-title">${job.title}</h2>
+              <span class="job-type-badge">Remote</span>
+            </div>
+            <p class="job-desc-preview">${job.description}</p>
+            <div class="job-footer">
+              <div>
+                <div class="job-salary">${job.salary}</div>
+                <div class="job-salary-label">per year</div>
+              </div>
+              <a href="apply.html?id=${job.id}" class="btn btn-primary btn-sm">Apply Now →</a>
+            </div>
+          </div>
+      `).join('') + `</div>`;
+    } else {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon">📭</div>
+          <p class="empty-state-text">No jobs available right now. Check back soon!</p>
+        </div>`;
+    }
+  } catch (err) {
+    container.innerHTML = `<div class="empty-state"><p class="empty-state-text">Error loading jobs. Is the API running?</p></div>`;
+  }
+  lucide.createIcons();
+});
+</script>
+{% endblock %}

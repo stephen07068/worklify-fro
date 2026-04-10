@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Login — Worklify{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card glass-card">
+    <div class="auth-logo">
+      <div class="auth-logo-text">⚡ Worklify</div>
+    </div>
+    <h1 class="auth-title">Welcome back</h1>
+    <p class="auth-subtitle">Sign in to access your remote jobs dashboard</p>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input id="email" class="form-control" type="email" name="email" placeholder="you@example.com" required autocomplete="email" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input id="password" class="form-control" type="password" name="password" placeholder="••••••••" required autocomplete="current-password" />
+        <div style="text-align:right;margin-top:6px;">
+          <a href="{{ url_for('forgot_password') }}"
+             style="font-size:.82rem;color:var(--accent-purple,#a78bfa);text-decoration:none;opacity:.85;"
+             onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='.85'">
+            Forgot password?
+          </a>
+        </div>
+      </div>
+      <div class="form-check" style="margin-bottom: 24px;">
+        <input type="checkbox" name="remember" id="remember" />
+        <label for="remember">Keep me signed in</label>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">
+        Sign In →
+      </button>
+    </form>
+
+    <div class="auth-link">
+      Don't have an account? <a href="{{ url_for('register') }}">Create one free</a>
+    </div>
+
+    <div class="form-divider" style="margin-top:28px;">Need help?</div>
+    <div style="display:flex; gap:12px; justify-content:center; margin-top:16px;">
+      <a href="https://wa.me/14782338453" target="_blank" rel="noopener" class="contact-chip whatsapp-chip" style="font-size:.8rem;">
+        💬 WhatsApp
+      </a>
+      <a href="mailto:worklifyremotejobs@gmail.com" class="contact-chip email-chip" style="font-size:.8rem;">
+        ✉️ Email Us
+      </a>
+    </div>
+  </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Redirect if already logged in
+    if (authGet('token')) {
+        window.location.href = authGet('role') === 'admin' ? "{{ url_for('admin_dashboard') }}" : "{{ url_for('dashboard') }}";
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const btn = e.target.querySelector('button[type="submit"]');
+        
+        btn.disabled = true;
+        btn.textContent = 'Signing in...';
+        
+        try {
+            const res = await fetch(`${API_URL}/auth/login`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({email, password})
+            });
+            const data = await res.json();
+            
+            if (res.ok) {
+                authSet(data.access_token, data.user.role, data.user);
+                
+                if (data.user.role === 'admin') {
+                    window.location.href = "{{ url_for('admin_dashboard') }}";
+                } else {
+                    window.location.href = "{{ url_for('dashboard') }}";
+                }
+            } else {
+                showFlash(data.message || 'Login failed', 'error');
+                btn.disabled = false;
+                btn.textContent = 'Sign In →';
+            }
+        } catch (err) {
+            showFlash('Network error. Is the API running?', 'error');
+            btn.disabled = false;
+            btn.textContent = 'Sign In →';
+        }
+    });
+});
+</script>
+{% endblock %}

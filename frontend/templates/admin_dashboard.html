@@ -1,0 +1,290 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — Worklify{% endblock %}
+
+{% block content %}
+<section class="admin-page">
+  <div class="container">
+    <!-- Admin Header -->
+    <div class="admin-header">
+      <div>
+        <div class="admin-title" style="display:flex; align-items:center; gap:10px;"><i data-lucide="settings" width="28" height="28" stroke-width="2.5" style="color:var(--primary);"></i> Admin Dashboard</div>
+        <p style="color:rgba(255,255,255,.55); font-size:.9rem; margin-top:6px;">Manage jobs, users, and applications</p>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <span class="admin-badge">Admin Panel</span>
+        <a href="{{ url_for('admin_create_job') }}" class="btn btn-accent btn-sm">+ New Job</a>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon"><i data-lucide="users" width="28" height="28"></i></div>
+        <div class="stat-value" id="stat-total-users">0</div>
+        <div class="stat-label">Total Users</div>
+      </div>
+      <div class="stat-card accent-purple">
+        <div class="stat-icon"><i data-lucide="briefcase" width="28" height="28"></i></div>
+        <div class="stat-value" id="stat-total-jobs">0</div>
+        <div class="stat-label">Active Jobs</div>
+      </div>
+      <div class="stat-card accent-gold">
+        <div class="stat-icon"><i data-lucide="dollar-sign" width="28" height="28"></i></div>
+        <div class="stat-value" id="stat-total-payouts">$0.00</div>
+        <div class="stat-label">Total Payouts (USD)</div>
+      </div>
+      <div class="stat-card accent-blue">
+        <div class="stat-icon"><i data-lucide="inbox" width="28" height="28"></i></div>
+        <div class="stat-value" id="stat-total-applications">0</div>
+        <div class="stat-label">Applications</div>
+      </div>
+      <div class="stat-card accent-green">
+        <div class="stat-icon"><i data-lucide="clock" width="28" height="28"></i></div>
+        <div class="stat-value" id="stat-pending-count">0</div>
+        <div class="stat-label">Pending Review</div>
+      </div>
+    </div>
+
+    <!-- ─── JOB MANAGEMENT ─── -->
+    <div class="admin-section">
+      <div class="admin-section-header">
+        <div class="admin-section-title" style="display:flex; align-items:center; gap:8px;"><i data-lucide="briefcase" width="18" height="18"></i> Job Management</div>
+        <a href="{{ url_for('admin_create_job') }}" class="btn btn-primary btn-sm">+ Add Job</a>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Job Title</th>
+              <th>Salary (USD)</th>
+              <th>Type</th>
+              <th>Posted</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-jobs-tbody">
+             <tr><td colspan="6" style="text-align:center;">Loading jobs...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ─── USER MANAGEMENT ─── -->
+    <div class="admin-section">
+      <div class="admin-section-header">
+        <div class="admin-section-title" style="display:flex; align-items:center; gap:8px;"><i data-lucide="users" width="18" height="18"></i> User Management</div>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Current Earnings</th>
+              <th>Set Earnings (USD)</th>
+              <th>Joined</th>
+            </tr>
+          </thead>
+          <tbody id="admin-users-tbody">
+             <tr><td colspan="6" style="text-align:center;">Loading users...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ─── APPLICATION MANAGEMENT ─── -->
+    <div class="admin-section">
+      <div class="admin-section-header">
+        <div class="admin-section-title" style="display:flex; align-items:center; gap:8px;">
+          <i data-lucide="file-text" width="18" height="18"></i> Applications
+          <span id="pending-badge" style="background:var(--warning); color:#fff; border-radius:999px; font-size:.72rem; padding:3px 9px; margin-left:6px; display:none;"></span>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Applicant</th>
+              <th>Position</th>
+              <th>Status</th>
+              <th>Applied</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-applications-tbody">
+             <tr><td colspan="6" style="text-align:center;">Loading applications...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    const token = authGet('token');
+    const role = authGet('role');
+    
+    if (!token || role !== 'admin') {
+        window.location.href = "{{ url_for('dashboard') }}";
+        return;
+    }
+
+    const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+    const headers = { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
+
+    async function fetchData() {
+        try {
+            const [usersRes, jobsRes, appsRes] = await Promise.all([
+                fetch(`${API_URL}/admin/users`, { headers }),
+                fetch(`${API_URL}/jobs`),
+                fetch(`${API_URL}/admin/applications`, { headers })
+            ]);
+            
+            if (usersRes.status === 401 || appsRes.status === 401) {
+                logout(); return;
+            }
+
+            const users = await usersRes.json();
+            const jobs = await jobsRes.json();
+            const apps = await appsRes.json();
+            
+            renderDashboard(users, jobs, apps);
+        } catch(err) {
+            showFlash('Error loading admin data. Check API.', 'error');
+        }
+    }
+
+    function renderDashboard(users, jobs, apps) {
+        const regularUsers = users.filter(u => u.role !== 'admin');
+        const pendingApps = apps.filter(a => a.status === 'pending');
+        
+        // Stats
+        document.getElementById('stat-total-users').textContent = regularUsers.length;
+        document.getElementById('stat-total-jobs').textContent = jobs.length;
+        document.getElementById('stat-total-applications').textContent = apps.length;
+        document.getElementById('stat-pending-count').textContent = pendingApps.length;
+        
+        const totalPayouts = regularUsers.reduce((sum, user) => sum + parseFloat(user.earnings.replace(/[$,]/g, '')), 0);
+        document.getElementById('stat-total-payouts').textContent = usd.format(totalPayouts);
+
+        if (pendingApps.length > 0) {
+            const badge = document.getElementById('pending-badge');
+            badge.style.display = 'inline-block';
+            badge.textContent = `${pendingApps.length} pending`;
+        } else {
+            document.getElementById('pending-badge').style.display = 'none';
+        }
+
+        // Render Jobs
+        const jobsTbody = document.getElementById('admin-jobs-tbody');
+        if (jobs.length > 0) {
+            jobsTbody.innerHTML = jobs.map(job => `
+                <tr>
+                  <td><span style="color:var(--text-muted); font-size:.8rem;">#${job.id}</span></td>
+                  <td><strong>${job.title}</strong></td>
+                  <td><span style="color:var(--success); font-weight:700;">${job.salary}</span></td>
+                  <td><span class="job-type-badge">Remote</span></td>
+                  <td style="color:var(--text-muted); font-size:.85rem;">${new Date(job.created_at).toLocaleDateString()}</td>
+                  <td>
+                    <div class="actions-cell">
+                      <!-- Note: edit job functionality relies on admin_job_form getting JS refactored too -->
+                      <!-- <a href="admin_job_form.html?id=${job.id}" class="btn btn-outline btn-sm">Edit</a> -->
+                      <button onclick="deleteJob(${job.id})" class="btn btn-danger btn-sm">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+            `).join('');
+        } else {
+            jobsTbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No jobs yet.</td></tr>';
+        }
+
+        // Render Users
+        const usersTbody = document.getElementById('admin-users-tbody');
+        if (regularUsers.length > 0) {
+            usersTbody.innerHTML = regularUsers.map(user => {
+                const rawEarnings = user.earnings.replace(/[$,]/g, '');
+                return `
+                <tr>
+                  <td><span style="color:var(--text-muted); font-size:.8rem;">#${user.id}</span></td>
+                  <td><strong>${user.name}</strong></td>
+                  <td style="color:var(--text-secondary);">${user.email}</td>
+                  <td><span style="color:var(--success); font-weight:700;">${user.earnings}</span></td>
+                  <td>
+                    <div style="display:flex; gap:8px;">
+                      <input id="earn-in-${user.id}" class="earnings-input" type="number" step="0.01" min="0" value="${rawEarnings}" />
+                      <button onclick="updateEarnings(${user.id})" class="btn btn-success btn-sm">Set</button>
+                    </div>
+                  </td>
+                  <td style="color:var(--text-muted); font-size:.85rem;">${new Date(user.created_at).toLocaleDateString()}</td>
+                </tr>
+                `;
+            }).join('');
+        } else {
+            usersTbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No users registered yet.</td></tr>';
+        }
+
+        // Render Applications
+        const appsTbody = document.getElementById('admin-applications-tbody');
+        if (apps.length > 0) {
+            appsTbody.innerHTML = apps.map(app => {
+                let actionBtns = '';
+                if (app.status !== 'approved') {
+                    actionBtns += `<button onclick="updateAppStatus(${app.id}, 'approved')" class="btn btn-success btn-sm">✓</button>`;
+                }
+                if (app.status !== 'rejected') {
+                    actionBtns += `<button onclick="updateAppStatus(${app.id}, 'rejected')" class="btn btn-danger btn-sm">✗</button>`;
+                }
+                
+                const user = users.find(u => u.id === app.user_id) || {name: 'Unknown', email: 'N/A'};
+                
+                return `
+                <tr>
+                  <td><span style="color:var(--text-muted); font-size:.8rem;">#${app.id}</span></td>
+                  <td>
+                    <strong>${user.name}</strong>
+                    <div style="font-size:.8rem; color:var(--text-muted);">${user.email}</div>
+                  </td>
+                  <td>
+                    <strong>${app.job ? app.job.title : 'Deleted Job'}</strong>
+                  </td>
+                  <td><span class="badge badge-${app.status}">${app.status.charAt(0).toUpperCase() + app.status.slice(1)}</span></td>
+                  <td style="color:var(--text-muted); font-size:.85rem;">${new Date(app.created_at).toLocaleDateString()}</td>
+                  <td>
+                    <div class="actions-cell" style="display:flex; gap:6px;">${actionBtns}</div>
+                  </td>
+                </tr>
+                `;
+            }).join('');
+        } else {
+            appsTbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No applications yet.</td></tr>';
+        }
+    }
+
+    window.deleteJob = async (jobId) => {
+        if(!confirm('Delete this job? Applications will be removed too.')) return;
+        const res = await fetch(`${API_URL}/jobs/${jobId}`, { method: 'DELETE', headers });
+        if(res.ok) { showFlash('Job deleted', 'success'); fetchData(); }
+    };
+    window.updateEarnings = async (userId) => {
+        const val = document.getElementById(`earn-in-${userId}`).value;
+        const res = await fetch(`${API_URL}/admin/user/${userId}/earnings`, { 
+            method: 'PUT', headers, body: JSON.stringify({earnings: val}) 
+        });
+        if(res.ok) { showFlash('Earnings updated', 'success'); fetchData(); }
+    };
+    window.updateAppStatus = async (appId, status) => {
+        const res = await fetch(`${API_URL}/admin/application/${appId}/status`, { 
+            method: 'PUT', headers, body: JSON.stringify({status}) 
+        });
+        if(res.ok) { showFlash('Status updated', 'success'); fetchData(); }
+    };
+
+    fetchData(); // Initial load
+});
+</script>
+{% endblock %}

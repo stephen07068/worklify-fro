@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Create Account — Worklify{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-text">⚡ Worklify</div>
+    </div>
+    <h1 class="auth-title">Create your account</h1>
+    <p class="auth-subtitle">Join thousands earning premium USD salaries remotely</p>
+
+    <form id="registerForm">
+      <div class="form-group">
+        <label class="form-label" for="name">Full Name</label>
+        <input id="name" class="form-control" type="text" name="name" placeholder="John Smith" required autocomplete="name" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input id="email" class="form-control" type="email" name="email" placeholder="you@example.com" required autocomplete="email" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input id="password" class="form-control" type="password" name="password" placeholder="At least 6 characters" required autocomplete="new-password" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="confirm_password">Confirm Password</label>
+        <input id="confirm_password" class="form-control" type="password" name="confirm_password" placeholder="Repeat your password" required autocomplete="new-password" />
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; margin-top:4px;">
+        🚀 Create Free Account
+      </button>
+    </form>
+
+    <div class="auth-link">
+      Already have an account? <a href="{{ url_for('login') }}">Sign in</a>
+    </div>
+  </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Redirect if already logged in
+    if (authGet('token')) {
+        window.location.href = "{{ url_for('dashboard') }}";
+    }
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('name').value;
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const confirm_password = document.getElementById('confirm_password').value;
+        const btn = e.target.querySelector('button[type="submit"]');
+        
+        if (password !== confirm_password) {
+            showFlash('Passwords do not match.', 'error');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Creating account...';
+        
+        try {
+            const res = await fetch(`${API_URL}/auth/register`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({name, email, password})
+            });
+            const data = await res.json();
+            
+            if (res.ok) {
+                // Because login expects creds, we can auto-login or redirect to login
+                // We'll redirect to login with a success message
+                sessionStorage.setItem('flashMessage', `Welcome, ${name}! Please sign in.`);
+                window.location.href = "{{ url_for('login') }}";
+            } else {
+                showFlash(data.message || 'Registration failed', 'error');
+                btn.disabled = false;
+                btn.textContent = '🚀 Create Free Account';
+            }
+        } catch (err) {
+            showFlash('Network error. Is the API running?', 'error');
+            btn.disabled = false;
+            btn.textContent = '🚀 Create Free Account';
+        }
+    });
+});
+</script>
+{% endblock %}

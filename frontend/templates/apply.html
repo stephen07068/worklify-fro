@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Apply — Worklify{% endblock %}
+
+{% block content %}
+<section class="apply-page">
+  <div class="container-sm">
+    <!-- Back link -->
+    <a href="{{ url_for('jobs') }}" style="display:inline-flex; align-items:center; gap:6px; color:var(--text-secondary); font-size:.9rem; font-weight:500; margin-bottom:28px; transition:color var(--transition);"
+       onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-secondary)'">
+      ← Back to jobs
+    </a>
+
+    <div class="apply-card">
+      <!-- Job info header -->
+      <div class="apply-job-header" id="job-details-container">
+        <p style="color:rgba(255,255,255,.75);">Loading job details...</p>
+      </div>
+
+      <!-- Application form -->
+      <h2 style="font-size:1.25rem; font-weight:700; margin-bottom:6px;">Your Application</h2>
+      <p style="color:var(--text-secondary); font-size:.9rem; margin-bottom:28px;">Tell us a little about yourself and why you're a great fit.</p>
+
+      <form id="applyForm">
+        <div class="form-group">
+          <label class="form-label">Your Name</label>
+          <input id="applicant-name" class="form-control" type="text" readonly style="background:#f8fafc; color:var(--text-secondary);" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input id="applicant-email" class="form-control" type="email" readonly style="background:#f8fafc; color:var(--text-secondary);" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="cover_letter">Cover Letter / Message</label>
+          <textarea id="cover_letter" class="form-control" name="cover_letter" rows="6"
+            placeholder="Hi, I'm excited to apply for this role because..."></textarea>
+        </div>
+
+        <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap; margin-top:8px;">
+          <button type="submit" class="btn btn-primary btn-lg">
+            🚀 Submit Application
+          </button>
+          <a href="{{ url_for('jobs') }}" class="btn btn-outline">Cancel</a>
+        </div>
+      </form>
+
+      <div style="margin-top:32px; padding-top:24px; border-top:1px solid var(--border);">
+        <p style="font-size:.85rem; color:var(--text-muted); margin-bottom:12px;">Have questions before applying?</p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <a href="https://wa.me/14782338453" target="_blank" rel="noopener" class="contact-chip whatsapp-chip">
+            💬 WhatsApp Us
+          </a>
+          <a href="mailto:worklifyremotejobs@gmail.com" class="contact-chip email-chip">
+            ✉️ Email Us
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    const params = new URLSearchParams(window.location.search);
+    const jobId = params.get('id');
+    const token = authGet('token');
+    
+    if (!token) {
+        window.location.href = "{{ url_for('login') }}";
+        return;
+    }
+    
+    // Populate user info
+    try {
+        const user = JSON.parse(authGet('user'));
+        if (user) {
+            document.getElementById('applicant-name').value = user.name;
+            document.getElementById('applicant-email').value = user.email;
+        }
+    } catch(e) {}
+
+    // Fetch Job Details
+    try {
+        const res = await fetch(`${API_URL}/jobs/${jobId}`);
+        if (res.ok) {
+            const job = await res.json();
+            document.getElementById('job-details-container').innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
+                    <div>
+                        <h1 class="apply-job-title">${job.title}</h1>
+                        <div style="display:flex; align-items:center; gap:12px; margin-top:8px; flex-wrap:wrap;">
+                            <span class="apply-job-salary">${job.salary} / year</span>
+                            <span style="background:rgba(255,255,255,.15); color:rgba(255,255,255,.9); padding:4px 12px; border-radius:999px; font-size:.8rem; font-weight:600;">Remote</span>
+                        </div>
+                    </div>
+                </div>
+                <p style="color:rgba(255,255,255,.75); font-size:.9rem; line-height:1.65; margin-top:16px;">${job.description}</p>
+            `;
+            // Ensure document title matches
+            document.title = `Apply — ${job.title} · Worklify`;
+        } else {
+            document.getElementById('job-details-container').innerHTML = `<p>Job not found.</p>`;
+        }
+    } catch(err) {
+        document.getElementById('job-details-container').innerHTML = `<p>Error loading job details. Is the API running?</p>`;
+    }
+
+    // Handle Form Submit
+    document.getElementById('applyForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = e.target.querySelector('button[type="submit"]');
+        btn.disabled = true;
+        btn.textContent = 'Submitting...';
+        
+        try {
+            // Note: Our API only requires the token to process the application since 
+            // the cover_letter wasn't included in the prompt's models.py for Application.
+            // We just hit the endpoint POST /api/apply/<job_id>
+            const applyRes = await fetch(`${API_URL}/apply/${jobId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            const applyData = await applyRes.json();
+            
+            if (applyRes.ok) {
+                // Set flash message to show on Dashboard
+                sessionStorage.setItem('flashMessage', 'Your application has been submitted successfully!');
+                sessionStorage.setItem('flashCategory', 'success');
+                window.location.href = "{{ url_for('dashboard') }}";
+            } else {
+                showFlash(applyData.message || 'Error submitting application', 'error');
+                btn.disabled = false;
+                btn.textContent = '🚀 Submit Application';
+            }
+        } catch (err) {
+            showFlash('Network error. Is the API running?', 'error');
+            btn.disabled = false;
+            btn.textContent = '🚀 Submit Application';
+        }
+    });
+});
+</script>
+{% endblock %}

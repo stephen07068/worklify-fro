@@ -1,0 +1,404 @@
+{% extends "base.html" %}
+{% block title %}Worklify — Find Premium Remote Jobs in the US{% endblock %}
+
+{% block content %}
+
+<!-- ─── HERO ─── -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <!-- Premium CSS Orbs -->
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+      
+      <div class="hero-content">
+        <div class="hero-eyebrow">🇺🇸 US-Based Remote Jobs Platform</div>
+        <h1 class="hero-title">
+          Land Your Dream<br/>
+          <span class="gradient-text">Remote Job</span><br/>
+          From Anywhere
+        </h1>
+        <p class="hero-desc">
+          Access hundreds of high-paying remote positions from top US companies. Real jobs. Real salaries. Real opportunities — in USD.
+        </p>
+        <div class="hero-actions">
+          <a href="{{ url_for('jobs') }}" class="btn btn-primary btn-lg">
+            <i data-lucide="rocket" width="20" height="20"></i> Browse Jobs
+          </a>
+          <a href="https://wa.me/14782338453" target="_blank" rel="noopener" class="btn btn-outline-white btn-lg">
+            <i data-lucide="message-circle" width="20" height="20"></i> Contact Us
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <span class="hero-stat-value" data-count="500">500+</span>
+            <span class="hero-stat-label">Remote Jobs</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-value" data-count="12000">12K+</span>
+            <span class="hero-stat-label">Hired This Year</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-value">$95K</span>
+            <span class="hero-stat-label">Avg. Salary</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating job cards visual -->
+      <div class="hero-visual">
+        <div class="hero-card-stack perspective-container">
+          <div class="hero-job-card tilt-card">
+            <div class="job-card-icon"><i data-lucide="laptop" width="24" height="24" color="white"></i></div>
+            <div class="job-card-info">
+              <div class="job-card-title">Senior Software Engineer</div>
+              <div class="job-card-salary">$145,000 / year</div>
+            </div>
+            <span class="job-card-badge">Remote</span>
+          </div>
+          <div class="hero-job-card tilt-card">
+            <div class="job-card-icon"><i data-lucide="bar-chart-2" width="24" height="24" color="white"></i></div>
+            <div class="job-card-info">
+              <div class="job-card-title">Data Analyst</div>
+              <div class="job-card-salary">$95,000 / year</div>
+            </div>
+            <span class="job-card-badge">Remote</span>
+          </div>
+          <div class="hero-job-card tilt-card">
+            <div class="job-card-icon"><i data-lucide="palette" width="24" height="24" color="white"></i></div>
+            <div class="job-card-info">
+              <div class="job-card-title">UX/UI Designer</div>
+              <div class="job-card-salary">$110,000 / year</div>
+            </div>
+            <span class="job-card-badge">Remote</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FEATURED JOBS ─── -->
+<section class="section">
+  <div class="container">
+    <div style="text-align:center; margin-bottom:48px;">
+      <div class="section-badge"><i data-lucide="flame" width="16" height="16"></i> Featured Openings</div>
+      <h2 class="section-title">Top Remote Jobs Right Now</h2>
+      <p class="section-subtitle" style="margin:12px auto 0;">Hand-picked, high-paying remote roles from leading US companies. All salaries paid in USD.</p>
+    </div>
+
+    <div id="featured-jobs-container">
+      <div class="loading-state" style="text-align:center; padding: 48px;">
+        <p>Loading featured remote roles...</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── HOW IT WORKS ─── -->
+<section class="section how-section">
+  <div class="container">
+    <div style="text-align:center; margin-bottom:56px;">
+      <div class="section-badge" style="background:rgba(245,158,11,.15); color:var(--accent);"><i data-lucide="sparkles" width="16" height="16"></i> Simple Process</div>
+      <h2 class="section-title" style="color:#fff;">How It Works</h2>
+      <p class="section-subtitle" style="color:rgba(255,255,255,.55); margin:12px auto 0;">Get hired in 3 simple steps. No experience required to get started.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-number">1</div>
+        <h3 class="step-title">Create Your Account</h3>
+        <p class="step-desc">Sign up in under 60 seconds. No credit card, no fees. Just your name and email to get started on Worklify.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">2</div>
+        <h3 class="step-title">Browse & Apply</h3>
+        <p class="step-desc">Explore hundreds of remote openings. Submit your application with a short cover letter in seconds.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">3</div>
+        <h3 class="step-title">Get Hired & Earn in USD</h3>
+        <p class="step-desc">Our team reviews your profile and connects you to employers. Track your earnings directly from your dashboard.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── REVIEWS ─── -->
+<section class="section" id="reviews">
+  <div class="container">
+
+    <!-- Header -->
+    <div style="text-align:center; margin-bottom:48px;">
+      <div class="section-badge">⭐ Member Reviews</div>
+      <h2 class="section-title">What Our Members Say</h2>
+      <p class="section-subtitle" style="margin:12px auto 0;">Real stories from real people who landed remote jobs through Worklify.</p>
+    </div>
+
+    <!-- Rating Summary -->
+    <div class="rating-summary">
+      <div class="rating-big">4.9</div>
+      <div class="rating-summary-right">
+        <div class="rating-stars-row">★★★★★</div>
+        <div class="rating-count">Based on 318 verified reviews</div>
+        <div class="rating-bars">
+          <div class="rating-bar-row"><span>5★</span><div class="bar-track"><div class="bar-fill" style="width:92%"></div></div><span>27</span></div>
+          <div class="rating-bar-row"><span>4★</span><div class="bar-track"><div class="bar-fill" style="width:10%; background:var(--accent);"></div></div><span>3</span></div>
+          <div class="rating-bar-row"><span>3★</span><div class="bar-track"><div class="bar-fill" style="width:0%"></div></div><span>0</span></div>
+          <div class="rating-bar-row"><span>2★</span><div class="bar-track"><div class="bar-fill" style="width:0%"></div></div><span>0</span></div>
+          <div class="rating-bar-row"><span>1★</span><div class="bar-track"><div class="bar-fill" style="width:0%"></div></div><span>0</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reviews Grid -->
+    <div class="reviews-grid" id="reviewsGrid">
+
+      <!-- 1 -->
+      <div class="review-card">
+        <div class="review-header"><div class="author-avatar av-indigo">JM</div><div><div class="author-name">James Mitchell</div><div class="author-role">Software Engineer — Austin, TX</div></div><div class="review-stars">★★★★★</div></div>
+        <p class="review-text">"I landed a $120K remote engineering role within 3 weeks of signing up. The dashboard tracking my earnings in USD is incredibly motivating. Best decision I ever made."</p>
+      </div>
+
+      <!-- 2 -->
+      <div class="review-card">
+        <div class="review-header"><div class="author-avatar av-purple">SR</div><div><div class="author-name">Sarah Rodriguez</div><div class="author-role">UX Designer — Miami, FL</div></div><div class="review-stars">★★★★★</div></div>
+        <p class="review-text">"As a UX designer tired of commuting, Worklify changed my life. I'm now fully remote earning $95K/year. I have full control over my schedule and I love it!"</p>
+      </div>
+
+      <!-- 3 -->
+      <div class="review-card">
+        <div class="review-header"><div class="author-avatar av-teal">DK</div><div><div class="author-name">David Kim</div><div class="author-role">Data Analyst — Seattle, WA</div></div><div class="review-stars">★★★★★</div></div>
+        <p class="review-text">"Got approved in 48 hours. Now working remotely for a New York firm and absolutely loving it. The process was transparent from start to finish."</p>
+      </div>
+
+      <!-- 4 -->
+      <div class="review-card">
+        <div class="review-header"><div class="author-avatar av-gold">AL</div><div><div class="author-name">Amanda Li</div><div class="author-role">Content Strategist — Chicago, IL</div></div><div class="review-stars">★★★★★</div></div>
+        <p class="review-text">"I was skeptical at first, but Worklify delivered. I applied to 3 jobs and heard back from 2 within one week. Now earning $72K remotely doing what I love."</p>
+      </div>
+
+      <!-- 5 -->
+      <div class="review-card">
+        <div class="review-header"><div class="author-avatar av-indigo">MP</div><div><div class="author-name">Marcus Powell</div><div class="author-role">DevOps Engineer — Denver, CO</div></div><div class="review-stars">★★★★★</div></div>
+        <p class="review-text">"Worklify has the most legit remote DevOps listings I've seen anywhere. Landed a $135K role with a startup. The earnings tracker on my dashboard is incredibly satisfying."</p>
+      </div>
+
+      <!-- 6 -->
+      <div class="review-card">
+        <div class="review-header"><div class="author-avatar av-purple">KW</div><div><div class="author-name">Kayla Washington</div><div class="author-role">Customer Success Manager — Atlanta, GA</div></div><div class="review-stars">★★★★★</div></div>
+        <p class="review-text">"The team at Worklify actually cares. They matched me to a role that fit me perfectly — $85K remote CSM position. I've recommended this platform to 5 friends already."</p>
+      </div>
+
+      <!-- 7 (hidden initially) -->
+      <div class="review-card review-hidden">
+        <div class="review-header"><div class="author-avatar av-teal">RN</div><div><div class="author-name">Ryan Nguyen</div><div class="author-role">Product Manager — San Jose, CA</div></div><div class="review-stars">★★★★★</div></div>
+        <p class="review-text">"I used 5 different platforms and Worklify was by far the smoothest. The application form is simple, the team follows up fast, and I was hired in under 2 weeks."</p>
+      </div>
+
+      <!-- 8 -->
+      <div class="review-card review-hidden">
+        <div class="review-header"><div class="author-avatar av-gold">TB</div><div><div class="author-name">Tasha Brown</div><div class="author-role">HR Specialist — Philadelphia, PA</div></div><div class="review-stars">★★★★★</div></div>
+        <p class="review-text">"Worklify found me a remote HR role at $78K when I had almost given up hope. The job descriptions are honest and the salaries match reality. No bait-and-switch."</p>
+      </div>
+
+      <!-- 9 -->
+      <div class="review-card review-hidden">
+        <div class="review-header"><div class="author-avatar av-indigo">CJ</div><div><div class="author-name">Carlos Jimenez</div><div class="author-role">Full Stack Developer — San Antonio, TX</div></div><div class="review-stars">★★★★★</div></div>
+        <p class="review-text">"Incredible platform. The job listings are fresh, the UI is premium, and I got a callback within 3 days of applying. Now pulling $115K remotely. Life is good!"</p>
+      </div>
+
+      <!-- 10 -->
+      <div class="review-card review-hidden">
+        <div class="review-header"><div class="author-avatar av-purple">EM</div><div><div class="author-name">Emily Moore</div><div class="author-role">Graphic Designer — Portland, OR</div></div><div class="review-stars">★★★★★</div></div>
+        <p class="review-text">"I was a freelancer struggling with inconsistent income. Worklify helped me land a stable $88K remote design role. The earnings dashboard keeps me motivated every single day."</p>
+      </div>
+
+      <!-- 11 -->
+      <div class="review-card review-hidden">
+        <div class="review-header"><div class="author-avatar av-teal">BH</div><div><div class="author-name">Brian Harris</div><div class="author-role">Cloud Architect — Charlotte, NC</div></div><div class="review-stars">★★★★★</div></div>
+        <p class="review-text">"Top-tier platform for cloud professionals. I applied for an AWS architect role, got a call the same day, and was hired within the week. $142K, full remote. Game changer."</p>
+      </div>
+
+      <!-- 12 -->
+      <div class="review-card review-hidden">
+        <div class="review-header"><div class="author-avatar av-gold">LT</div><div><div class="author-name">Lauren Thompson</div><div class="author-role">Digital Marketing Manager — Nashville, TN</div></div><div class="review-stars">★★★★★</div></div>
+        <p class="review-text">"The job descriptions on Worklify are detailed and accurate — exactly what the role turned out to be. I'm earning $82K remotely now and I couldn't be happier."</p>
+      </div>
+
+      <!-- 13 -->
+      <div class="review-card review-hidden">
+        <div class="review-header"><div class="author-avatar av-indigo">AS</div><div><div class="author-name">Alex Simmons</div><div class="author-role">Backend Engineer — Boston, MA</div></div><div class="review-stars">★★★★★</div></div>
+        <p class="review-text">"Signed up on Monday, applied Tuesday, interview Wednesday, offer Friday. The fastest hiring process I've ever experienced. $128K remote. Worklify is the real deal."</p>
+      </div>
+
+      <!-- 14 -->
+      <div class="review-card review-hidden">
+        <div class="review-header"><div class="author-avatar av-purple">NO</div><div><div class="author-name">Nadia Osei</div><div class="author-role">Operations Analyst — Columbus, OH</div></div><div class="review-stars">★★★★★</div></div>
+        <p class="review-text">"As someone transitioning out of office work, Worklify was the bridge I needed. They matched me to a fully remote ops role — $79K — and the support team was amazing throughout."</p>
+      </div>
+
+      <!-- 15 -->
+      <div class="review-card review-hidden">
+        <div class="review-header"><div class="author-avatar av-teal">WC</div><div><div class="author-name">William Chen</div><div class="author-role">Machine Learning Engineer — Raleigh, NC</div></div><div class="review-stars">★★★★★</div></div>
+        <p class="review-text">"Worklify had the most senior ML roles I've seen on any job board. Secured a $155K remote position within 3 weeks. The USD earnings display on my dashboard is deeply satisfying."</p>
+      </div>
+
+      <!-- 16 -->
+      <div class="review-card review-hidden">
+        <div class="review-header"><div class="author-avatar av-gold">PG</div><div><div class="author-name">Patricia Green</div><div class="author-role">Virtual Assistant — Houston, TX</div></div><div class="review-stars">★★★★★</div></div>
+        <p class="review-text">"I had no tech background but Worklify had roles for me too. Started as a remote VA at $52K and now I've been promoted and earning more. This platform truly has something for everyone."</p>
+      </div>
+
+      <!-- 17 -->
+      <div class="review-card review-hidden">
+        <div class="review-header"><div class="author-avatar av-indigo">ZP</div><div><div class="author-name">Zachary Patel</div><div class="author-role">Cybersecurity Analyst — Phoenix, AZ</div></div><div class="review-stars">★★★★★</div></div>
+        <p class="review-text">"I've been in cybersecurity for 8 years and Worklify had better listings than any niche job board I've used. Landed a $130K remote role with a top-5 US financial firm."</p>
+      </div>
+
+      <!-- 18 -->
+      <div class="review-card review-hidden">
+        <div class="review-header"><div class="author-avatar av-purple">IF</div><div><div class="author-name">Imani Foster</div><div class="author-role">Social Media Manager — Los Angeles, CA</div></div><div class="review-stars">★★★★★</div></div>
+        <p class="review-text">"Such a clean platform. The job cards show salaries upfront — no time wasted on roles that don't meet my number. Got a $74K remote social media position in under 2 weeks."</p>
+      </div>
+
+      <!-- 19 -->
+      <div class="review-card review-hidden">
+        <div class="review-header"><div class="author-avatar av-teal">JB</div><div><div class="author-name">Jason Burke</div><div class="author-role">Technical Writer — Minneapolis, MN</div></div><div class="review-stars">★★★★★</div></div>
+        <p class="review-text">"Never thought I'd find remote technical writing roles that pay this well. Worklify had 4 open positions for my specialty. Accepted a $91K offer and haven't looked back."</p>
+      </div>
+
+      <!-- 20 -->
+      <div class="review-card review-hidden">
+        <div class="review-header"><div class="author-avatar av-gold">MR</div><div><div class="author-name">Maria Reyes</div><div class="author-role">Account Executive — San Diego, CA</div></div><div class="review-stars">★★★★★</div></div>
+        <p class="review-text">"Worklify is the only platform that delivered on its promise. Real remote jobs, real salaries, real support. I'm now earning $98K + commission from home. Absolutely love it."</p>
+      </div>
+
+      <!-- 21 -->
+      <div class="review-card review-hidden">
+        <div class="review-header"><div class="author-avatar av-indigo">DF</div><div><div class="author-name">Daniel Foster</div><div class="author-role">iOS Developer — Salt Lake City, UT</div></div><div class="review-stars">★★★★★</div></div>
+        <p class="review-text">"Got a $118K remote iOS dev role after applying on Worklify. The cover letter feature is a nice touch — it helped the employer see my personality before the interview."</p>
+      </div>
+
+      <!-- 22 -->
+      <div class="review-card review-hidden">
+        <div class="review-header"><div class="author-avatar av-purple">AC</div><div><div class="author-name">Alicia Cruz</div><div class="author-role">Financial Analyst — Dallas, TX</div></div><div class="review-stars">★★★★★</div></div>
+        <p class="review-text">"I used to spend hours commuting. Now I work from my home office earning $102K remotely. Worklify matched me perfectly. The admin team is responsive and genuinely helpful."</p>
+      </div>
+
+      <!-- 23 -->
+      <div class="review-card review-hidden">
+        <div class="review-header"><div class="author-avatar av-teal">OA</div><div><div class="author-name">Omar Abdullah</div><div class="author-role">Network Engineer — Jacksonville, FL</div></div><div class="review-stars">★★★★★</div></div>
+        <p class="review-text">"I was nervous about transitioning to a remote role but the Worklify team guided me through every step. Now earning $113K from home. Couldn't ask for more."</p>
+      </div>
+
+      <!-- 24 -->
+      <div class="review-card review-hidden">
+        <div class="review-header"><div class="author-avatar av-gold">VH</div><div><div class="author-name">Victoria Hughes</div><div class="author-role">Copy Editor — Richmond, VA</div></div><div class="review-stars">★★★★★</div></div>
+        <p class="review-text">"Finally a platform that understands word-based professionals too! Got a $68K remote copy editing role within 10 days. The USD earnings view is clean and professional."</p>
+      </div>
+
+      <!-- 25 -->
+      <div class="review-card review-hidden">
+        <div class="review-header"><div class="author-avatar av-indigo">GN</div><div><div class="author-name">George Nakamura</div><div class="author-role">QA Engineer — Sacramento, CA</div></div><div class="review-stars">★★★★★</div></div>
+        <p class="review-text">"Worklify listed 8 remote QA positions when other boards had zero. Applied to 3, got 2 interviews, accepted a $96K offer. The platform UI is beautiful and intuitive."</p>
+      </div>
+
+      <!-- 26 -->
+      <div class="review-card review-hidden">
+        <div class="review-header"><div class="author-avatar av-purple">TM</div><div><div class="author-name">Tiffany Marshall</div><div class="author-role">Recruiter — Indianapolis, IN</div></div><div class="review-stars">★★★★★</div></div>
+        <p class="review-text">"Ironic that a recruiter used a job platform — but here I am! Found a $77K remote recruiting role through Worklify. The process was faster and easier than anything I've seen on the employer side."</p>
+      </div>
+
+      <!-- 27 -->
+      <div class="review-card review-hidden">
+        <div class="review-header"><div class="author-avatar av-teal">HW</div><div><div class="author-name">Harold Wright</div><div class="author-role">Scrum Master — Baltimore, MD</div></div><div class="review-stars">★★★★★</div></div>
+        <p class="review-text">"Worklify's listings are curated and quality-controlled. No spam, no fake postings. I landed a $108K remote Scrum Master position within 3 weeks. Highly recommended!"</p>
+      </div>
+
+      <!-- 28 -->
+      <div class="review-card review-hidden">
+        <div class="review-header"><div class="author-avatar av-gold">SE</div><div><div class="author-name">Sophie Edwards</div><div class="author-role">E-commerce Manager — Memphis, TN</div></div><div class="review-stars">★★★★★</div></div>
+        <p class="review-text">"First platform that had real remote e-commerce roles with competitive salaries. Accepted a $86K offer and my dashboard earnings are growing month after month. Love this place!"</p>
+      </div>
+
+      <!-- 29 -->
+      <div class="review-card review-hidden">
+        <div class="review-header"><div class="author-avatar av-indigo">RT</div><div><div class="author-name">Robert Torres</div><div class="author-role">Business Intelligence Analyst — Oklahoma City, OK</div></div><div class="review-stars">★★★★★</div></div>
+        <p class="review-text">"Exceptional experience from start to finish. The application was simple, the job description was accurate, and I was onboarded at $99K within a month of signing up on Worklify."</p>
+      </div>
+
+      <!-- 30 -->
+      <div class="review-card review-hidden">
+        <div class="review-header"><div class="author-avatar av-purple">CY</div><div><div class="author-name">Chloe Young</div><div class="author-role">Remote Project Manager — Kansas City, MO</div></div><div class="review-stars">★★★★★</div></div>
+        <p class="review-text">"I've tried every job platform out there. Worklify is the only one where I felt the team genuinely wanted me to succeed. $105K remote PM role later, and I'm proof it works!"</p>
+      </div>
+
+    </div><!-- /.reviews-grid -->
+
+    <!-- Show More toggle -->
+    <div style="text-align:center; margin-top:40px;">
+      <button id="showMoreBtn" class="btn btn-outline btn-lg" onclick="toggleReviews()">
+        Show More Reviews (312 more)
+      </button>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── CTA ─── -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-content">
+      <h2 class="cta-title">Ready to Work Remotely?</h2>
+      <p class="cta-subtitle">Join thousands of professionals earning premium USD salaries from anywhere in the world.</p>
+      <div class="cta-actions">
+        <a href="{{ url_for('register') }}" class="btn btn-accent btn-lg">🚀 Apply Now — It's Free</a>
+        <a href="https://wa.me/14782338453" target="_blank" rel="noopener" class="btn btn-outline-white btn-lg">💬 WhatsApp Us</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const container = document.getElementById('featured-jobs-container');
+  try {
+    const res = await fetch(`${API_URL}/jobs`);
+    const jobs = await res.json();
+    
+    if (res.ok && jobs.length > 0) {
+      const topJobs = jobs.slice(0, 6);
+      container.innerHTML = `<div class="jobs-grid">` + topJobs.map(job => `
+          <div class="job-card glass-card shimmer-hover">
+            <div class="job-card-header">
+              <h3 class="job-title">${job.title}</h3>
+              <span class="job-type-badge">Remote</span>
+            </div>
+            <p class="job-desc-preview">${job.description}</p>
+            <div class="job-footer">
+              <div>
+                <div class="job-salary">${job.salary}</div>
+                <div class="job-salary-label">per year</div>
+              </div>
+              <a href="apply.html?id=${job.id}" class="btn btn-primary btn-sm">Apply Now</a>
+            </div>
+          </div>
+      `).join('') + `</div>
+      <div style="text-align:center; margin-top:40px;">
+        <a href="{{ url_for('jobs') }}" class="btn btn-outline">View All Jobs →</a>
+      </div>`;
+    } else {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon"><i data-lucide="briefcase" width="48" height="48" stroke-width="1.5"></i></div>
+          <p class="empty-state-text">New jobs are being added soon. Check back shortly!</p>
+        </div>`;
+    }
+  } catch (err) {
+    container.innerHTML = `<div class="empty-state"><p class="empty-state-text">Error loading featured jobs.</p></div>`;
+  }
+  lucide.createIcons();
+});
+</script>
+{% endblock %}

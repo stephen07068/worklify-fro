@@ -43,11 +43,34 @@
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
   const container = document.getElementById('jobs-container');
+
+  // Auto-retry fetch — handles Railway cold starts without manual refresh
+  async function fetchWithRetry(url, maxAttempts = 4, baseDelay = 1500) {
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        if (attempt > 1) {
+          container.innerHTML = `
+            <div class="loading-state" style="text-align:center; padding: 48px;">
+              <i data-lucide="loader-2" class="spin" width="32" height="32" color="var(--primary)"></i>
+              <p style="margin-top:16px;">Connecting to server… (attempt ${attempt} of ${maxAttempts})</p>
+            </div>`;
+          lucide.createIcons();
+        }
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res;
+      } catch (err) {
+        if (attempt === maxAttempts) throw err;
+        await new Promise(r => setTimeout(r, baseDelay * Math.pow(2, attempt - 1)));
+      }
+    }
+  }
+
   try {
-    const res = await fetch(`${API_URL}/jobs`);
+    const res = await fetchWithRetry(`${API_URL}/jobs`);
     const jobs = await res.json();
-    
-    if (res.ok && jobs.length > 0) {
+
+    if (jobs.length > 0) {
       container.innerHTML = `<div class="jobs-grid">` + jobs.map(job => `
           <div class="job-card">
             <div class="job-card-header">
@@ -72,7 +95,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         </div>`;
     }
   } catch (err) {
-    container.innerHTML = `<div class="empty-state"><p class="empty-state-text">Error loading jobs. Is the API running?</p></div>`;
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-icon">⚠️</div>
+        <p class="empty-state-text">Could not load jobs right now. Please try again in a moment.</p>
+        <button onclick="window.location.reload()" style="margin-top:16px;" class="btn btn-primary btn-sm">🔄 Retry</button>
+      </div>`;
   }
   lucide.createIcons();
 });

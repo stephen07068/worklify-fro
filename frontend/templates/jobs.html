@@ -48,6 +48,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   async function fetchWithRetry(url, maxAttempts = 4, baseDelay = 1500) {
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
+        // Update loading message on retries
         if (attempt > 1) {
           container.innerHTML = `
             <div class="loading-state" style="text-align:center; padding: 48px;">
@@ -56,11 +57,13 @@ document.addEventListener('DOMContentLoaded', async () => {
             </div>`;
           lucide.createIcons();
         }
+
         const res = await fetch(url);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res;
       } catch (err) {
         if (attempt === maxAttempts) throw err;
+        // Exponential backoff: 1.5s, 3s, 6s
         await new Promise(r => setTimeout(r, baseDelay * Math.pow(2, attempt - 1)));
       }
     }

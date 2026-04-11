@@ -381,7 +381,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 <div class="job-salary">${job.salary}</div>
                 <div class="job-salary-label">per year</div>
               </div>
-              <a href="apply.html?id=${job.id}" class="btn btn-primary btn-sm">Apply Now</a>
+              <a href="/jobs/${job.id}/apply" class="btn btn-primary btn-sm">Apply Now →</a>
             </div>
           </div>
       `).join('') + `</div>

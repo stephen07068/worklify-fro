@@ -59,8 +59,8 @@
 </section>
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
-    const params = new URLSearchParams(window.location.search);
-    const jobId = params.get('id');
+    // Job ID is injected by Flask via the /jobs/<id>/apply route
+    const jobId = {{ job_id }};
     const token = authGet('token');
     
     if (!token) {
